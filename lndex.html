@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Leaf Disease Detection</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #4caf50, #81c784);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    background: #ffffff;
+    width: 420px;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+h1 {
+    color: #2e7d32;
+    margin-bottom: 10px;
+}
+
+p {
+    color: #555;
+    font-size: 14px;
+}
+
+input[type="file"] {
+    margin: 15px 0;
+}
+
+canvas {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    margin-top: 10px;
+}
+
+.result {
+    margin-top: 15px;
+    padding: 15px;
+    background: #e8f5e9;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #1b5e20;
+}
+
+.footer {
+    margin-top: 15px;
+    font-size: 12px;
+    color: #888;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🌿 ตรวจจับโรคใบไม้</h1>
+    <p>วิเคราะห์ โรค </p>
+
+    <input type="file" accept="image/*" id="upload">
+
+    <canvas id="canvas"></canvas>
+
+    <div class="result" id="result">
+        ผลลัพธ์: ยังไม่ได้อัปโหลดภาพ
+    </div>
+
+    <div class="footer">
+       
+    </div>
+</div>
+
+<script>
+const upload = document.getElementById("upload");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const result = document.getElementById("result");
+
+upload.addEventListener("change", function () {
+    const file = upload.files[0];
+    if (!file) return;
+
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+
+    img.onload = function () {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+
+        let brownPixels = 0;
+        let leafPixels = 0;
+
+        for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+
+            // ตัดพื้นหลังขาว
+            if (r < 245 || g < 245 || b < 245) {
+                leafPixels++;
+
+                // ตรวจจับสีน้ำตาล (โรค)
+                if (r > g && g > b && r > 100) {
+                    brownPixels++;
+                }
+            }
+        }
+
+        const percent = ((brownPixels / leafPixels) * 100).toFixed(2);
+
+        result.innerHTML = `🦠 พื้นที่โรค (สีน้ำตาล)<br>${percent} %`;
+    };
+});
+</script>
+
+</body>
+</html>
